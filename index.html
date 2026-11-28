@@ -835,7 +835,7 @@
 
         function setMusicEnabled(enabled) {
             musicPlaying = enabled;
-            if (enabled && isMenuScreen()) {
+            if (enabled) {
                 bgMusic.play().catch(() => {});
             } else {
                 bgMusic.pause();
@@ -871,7 +871,7 @@
         if (musicPlaying) {
             bgMusic.play().catch(() => {
                 const startMusicOnce = () => {
-                    if (musicPlaying && isMenuScreen()) {
+                    if (musicPlaying) {
                         bgMusic.play().catch(() => {});
                     }
                     document.body.removeEventListener('click', startMusicOnce);
@@ -1111,8 +1111,6 @@
             mainMenu.classList.add('hidden');
             // Видео фона на игровом экране не нужно — останавливаем, чтобы не тратить ресурсы
             menuBgVideo.pause();
-            // Эмбиент играет только в главном меню
-            bgMusic.pause();
             topbar.classList.remove('hidden');
             titleBlock.classList.remove('hidden');
         }
