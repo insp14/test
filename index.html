@@ -306,6 +306,13 @@
             min-height: 1.6em;
         }
 
+        /* Прямая речь: вертикальная линия слева, как в дне 4 */
+        .paragraph.dlg {
+            border-left: 2px solid var(--border-color);
+            padding-left: 16px;
+            font-style: italic;
+        }
+
         .cursor {
             display: inline-block;
             animation: blink 0.8s step-end infinite;
@@ -1070,7 +1077,8 @@
 
             s.paragraphsShown.forEach(text => {
                 const p = document.createElement('div');
-                p.className = 'paragraph';
+                // Прямая речь — абзац с вертикальной линией слева
+                p.className = 'paragraph' + (text.startsWith('-') ? ' dlg' : '');
                 p.textContent = text;
                 container.appendChild(p);
             });
@@ -1246,7 +1254,8 @@
         function typeParagraph(text) {
             isTyping = true;
             const p = document.createElement('div');
-            p.className = 'paragraph';
+            // Прямая речь — абзац с вертикальной линией слева
+            p.className = 'paragraph' + (text.startsWith('-') ? ' dlg' : '');
             const cursor = document.createElement('span');
             cursor.className = 'cursor';
             cursor.textContent = '_';
