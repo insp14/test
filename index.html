@@ -893,6 +893,7 @@
             clickSound.currentTime = 0;
             clickSound.play().catch(() => {});
         }
+        window.JR_playClick = playClick;
 
         musicToggles.forEach(t => {
             t.addEventListener('click', (e) => {
