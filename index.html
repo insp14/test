@@ -782,6 +782,8 @@
         let day1BtnVisible = false;
         // Находимся ли мы внутри дня головоломки
         let inPuzzle = false;
+        // День головоломки, из которого игрок вышел в меню («Продолжить» вернет его туда)
+        let puzzleReturnDay = null;
 
         // --- Звук и настройки ---
         const bgMusic = document.getElementById('bg-music');
@@ -995,7 +997,8 @@
                         paragraphsShown: ps,
                         choiceIndex: rollbackCheckpoint.choiceIndex,
                         lastChoiceLabel: lastChoiceLabel,
-                        rollbackUsed: rollbackBtn.disabled
+                        rollbackUsed: rollbackBtn.disabled,
+                        puzzleReturnDay: puzzleReturnDay
                     }));
                 } else {
                     const ps = Array.from(container.children)
@@ -1017,7 +1020,8 @@
                             choiceIndex: rollbackCheckpoint.choiceIndex,
                             containerChildCount: rollbackCheckpoint.containerChildCount
                         } : null,
-                        rollbackUsed: rollbackBtn.disabled
+                        rollbackUsed: rollbackBtn.disabled,
+                        puzzleReturnDay: puzzleReturnDay
                     }));
                 }
             } catch (e) {
@@ -1060,6 +1064,8 @@
             rollbackBtn.disabled = true;
             lastChoiceLabel = null;
             day1BtnVisible = false;
+            inPuzzle = false;
+            puzzleReturnDay = null;
         }
 
         function loadGame() {
@@ -1105,6 +1111,13 @@
                 if (s.day1BtnShown) {
                     showDay1Button(true);
                 }
+            }
+
+            // Если перед выходом в меню игрок находился в дне головоломки —
+            // возвращаем его именно туда, а не на экран сюжета
+            if (s.puzzleReturnDay && window.JR_DAYS && window.JR_DAYS[s.puzzleReturnDay]) {
+                enterPuzzleDay(s.puzzleReturnDay);
+                return true;
             }
 
             // Прокручиваем к последнему восстановленному абзацу
@@ -1392,6 +1405,8 @@
             writePuzzleState(st);
 
             inPuzzle = true;
+            // Запоминаем день — «Выйти и сохранить» из него вернет игрока обратно
+            puzzleReturnDay = dayNumber;
             puzzleScreen.innerHTML = '';
             container.classList.add('puzzle-hidden');
             titleBlock.classList.add('hidden');
@@ -1418,6 +1433,8 @@
         function exitPuzzleDay() {
             if (!inPuzzle) return;
             inPuzzle = false;
+            // Игрок вернулся в сюжет — «Продолжить» должен открывать сюжет, а не день
+            puzzleReturnDay = null;
             puzzleScreen.classList.add('hidden');
             puzzleScreen.innerHTML = '';
             container.classList.remove('puzzle-hidden');
@@ -1428,6 +1445,8 @@
         function exitPuzzleToMenu() {
             if (!inPuzzle) return;
             inPuzzle = false;
+            // puzzleReturnDay НЕ сбрасываем: игрок вышел в меню изнутри дня,
+            // «Продолжить» должен вернуть его в этот же день
             puzzleScreen.classList.add('hidden');
             puzzleScreen.innerHTML = '';
             returnToMainMenu();
